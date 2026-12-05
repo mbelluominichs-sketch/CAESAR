@@ -61,6 +61,12 @@ canvas{width:100%;height:140px;background:#fff;border:3px dashed var(--mut);bord
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;background:var(--card);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(22,37,74,.15)}
 #bar button{flex:1;margin:0}
 #bye{display:none;position:fixed;inset:0;z-index:60;background:linear-gradient(120deg,#3a56f4,#8338ec);align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff}#bye.on{display:flex}#bye .box{max-width:380px}#bye h2{font-size:2rem;margin-bottom:10px}#bye button{background:#fff;color:#3a56f4}
+.cb{display:flex;gap:8px;margin-top:5px}.cb .in{margin:0;flex:1;min-width:0}.cbb{min-width:58px;padding:0;font-size:1.1rem}
+#pk{display:none;position:fixed;inset:0;z-index:55;background:rgba(10,18,40,.6);align-items:flex-end}#pk.on{display:flex}
+#pk .sheet{background:var(--card);width:100%;max-height:82vh;border-radius:26px 26px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#pk .in{margin:0}#pkl{overflow:auto;display:flex;flex-direction:column;gap:6px}
+#pkl button{background:var(--bg);color:var(--ink);border:2px solid var(--line);justify-content:flex-start;min-height:50px;text-align:left}
+#pkl h4{margin:8px 0 2px;color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#16254a;color:#fff;padding:12px 18px;border-radius:16px;z-index:40;display:none;max-width:90%;font-weight:700}
 #dlg{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,18,40,.65);align-items:center;justify-content:center;padding:16px}#dlg.on{display:flex}
 #dlg .box{background:var(--card);border:4px solid #ffb703;border-radius:26px;padding:18px;max-width:420px;width:100%}#dlg h3{color:var(--no);font-size:1.4rem}
@@ -87,12 +93,16 @@ canvas{width:100%;height:140px;background:#fff;border:3px dashed var(--mut);bord
 <nav id="bar" hidden></nav>
 <div id="toast"></div>
 <div id="dlg"></div>
+<div id="pk"><div class="sheet"><div class="bh"><h3 id="pkt"></h3><button class="x" data-a="pkx" aria-label="Cerrar">✖</button></div><input class="in" id="pks" placeholder="Buscar o escribir…" autocomplete="off"><div id="pkl"></div></div></div>
 <div id="bye"><div class="box"><h2>¡Hasta pronto! 👋</h2><p>Tu inspección quedó guardada en esta tablet. Ya podés cerrar la app deslizándola hacia arriba o con el botón de inicio.</p><button class="big" data-a="unbye">◀ Volver a la app</button></div></div>
 <script>
 /* ===== CONFIGURACIÓN =====
    Contratistas: el N.º de contratista es la posición en la lista (SDG = 01 ... PRIVITERA = 06).
    Checklist: cada bloque tiene nombre, ícono, color e ítems. g:1 = bloque que solo aparece si hay un camión con grúa. */
-const CONTR=["SDG","CONECTA","HOFF","CEA","PRIMONTI","PRIVITERA"];
+const CONTR=[["SDG","01"],["EURO","07"],["NMA","08"],["CEA","04"],["PRIVITERA","06"],["HOFF","03"],["CONECTA","02"],["DYNAMIS","09"],["PRIMONTI","05"]];
+const CIUDADES=["Santiago del Estero","La Banda","Termas de Río Hondo","Frías","Añatuya","Fernández","Clodomira","Loreto","Quimilí","Monte Quemado","Suncho Corral","Beltrán","Bandera","Pinto","Sumampa","Campo Gallo","Selva","Villa Ojo de Agua","Tintina","Colonia Dora","Los Juríes","Pozo Hondo","Villa Atamisqui"];
+const BAR_SDE=["8 de Abril","Aeropuerto","Alberdi","Almirante Brown","Autonomía","Belén","Belgrano","Borges","Cabildo","Cáceres","Centenario","Centro","Colón","Congreso","Francisco de Aguirre","General Paz","Huaico Hondo","Independencia","Islas Malvinas","Jardín","John Kennedy","Jorge Newbery","Juan Felipe Ibarra","Juan XXIII","La Católica","La Costa","Lomas del Golf","Los Flores","Parque Aguirre","Parque del Río I","Parque del Río II","Parque del Río III","Reconquista","Rivadavia","Sáenz Peña","San Francisco","San José de Flores","Santa Rosa de Lima","Sargento Cabral","Siglo XX"];
+const BAR_LB=["Ampliación El Polear","Ampliación Parque Industrial","Ampliación Primero de Mayo","Besares","El Bosque","IV Centenario","Jardín","La Bajada","La Fraternidad","Libertador","Misqui Mayu","Parque","Parque Industrial","Primero de Mayo","Ramos Taboada","Rubia Moreno","Salta Prolongación","San Carlos","Santa Clara","Tabla Redonda","Unión Ferroviaria","Villa Griselda","Villa Inés","Villa Margarita"];
 const VT=[["Camioneta","🚙"],["Camión","🚚"],["Camión con grúa","🏗️"]];
 const CFG=[
 {n:"Cinco reglas de oro",e:"⚡",c:"#f59e0b",i:["1 – Desconexión: corte efectivo","2 – Bloqueo y señalización","3 – Verificación de ausencia de tensión","4 – Puesta a tierra y cortocircuito","5 – Señalización"]},
@@ -123,9 +133,11 @@ let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="bl
 function ask(m,ok,lbl){const d=$("#dlg");d.innerHTML=`<div class="box" role="alertdialog" aria-modal="true"><h3>Advertencia !!!</h3><p>${esc(m)}</p><div class="row2"><button class="alt" data-d="0">Cancelar</button><button data-d="1">${lbl||"Aceptar"}</button></div></div>`;d.className="on";d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.className="";if(b.dataset.d==="1")ok()}}
 /* ===== numeración: AAAAMMDD + N.º contratista + / + N.º de inspección ===== */
 const gr=s=>(s.veh||[]).some(v=>v.t==="Camión con grúa");
-const cn=()=>CONTR.indexOf(S.d.contr)+1;
+const cfind=()=>CONTR.find(x=>x[0].toLowerCase()===String(S.d.contr||"").trim().toLowerCase());
+const cname=()=>{const c=cfind();return c?c[0]:String(S.d.contr||"").trim()};
+const cn=()=>{const c=cfind();return c?c[1]:"00"};
 const mk=(f,c,n)=>(f||"").replace(/-/g,"")+String(c).padStart(2,"0")+"/"+String(n).padStart(4,"0");
-const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cn(),((ld("seq")||{})[S.d.contr]||0)+1):"se asigna al guardar");
+const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cn(),((ld("seq")||{})[cname()]||0)+1):"se asigna al guardar");
 /* ===== progreso (solo cuenta cuántos ítems respondiste) ===== */
 const visB=()=>CFG.map((b,i)=>i).filter(i=>!CFG[i].g||gr(S));
 const secs=()=>["obra","gente","veh",...visB().map(i=>"b"+i),"fotos","firmas","fin"];
@@ -144,6 +156,7 @@ function head(){const a=prog();$("#pill").textContent=a[0]+" de "+a[1];$("#sub")
 /* ===== pantallas ===== */
 const home=()=>`<div class="hello"><h2>¡Hola! 👋</h2><p>Tocá un cuadro para cargar esa parte. Los que tienen ✔ ya están listos.</p></div><div class="tiles">${secs().map(k=>{const m=meta(k),s=stat(k);return `<button class="tile" data-go="${k}" style="--c:${m.c}"><span class="ti">${m.e}</span><b>${esc(m.n)}</b><small>${esc(s.t)}</small>${s.ok?'<i class="done">✔</i>':""}</button>`}).join("")}</div>`;
 const fld=(l,k,t,x)=>`<label class="f">${l}<input class="in" type="${t||"text"}" data-d="${k}" value="${esc(S.d[k])}" ${x||""}></label>`;
+const cbf=(l,k,ph,lock)=>`<div class="f"><span>${l}</span><span class="cb"><input class="in" aria-label="${esc(l)}" data-d="${k}" value="${esc(S.d[k])}" placeholder="${ph}" autocomplete="off" ${lock?"readonly":""}><button type="button" class="cbb" data-a="cb" data-k="${k}" aria-label="Ver lista" ${lock?"disabled":""}>▼</button></span></div>`;
 const itemHTML=(bi,i)=>{const k=bi+"-"+i,d=S.it[k]||{};
  return `<div class="it" data-k="${k}"><p>${esc(CFG[bi].i[i])}</p>
  <div class="seg">${[["ok","✔ SI"],["no","✖ NO"],["na","➖ N/A"]].map(v=>`<button data-v="${v[0]}" class="${d.e===v[0]?"on":""}">${v[1]}</button>`).join("")}</div>
@@ -153,8 +166,8 @@ function histHTML(){if(!H.length)return '<p class="mut">Todavía no hay inspecci
  return H.map((e,i)=>`<div class="it"><b>${e.num?"N.º "+esc(e.num)+" — ":""}${esc(e.d.contr||"")}</b><div class="mut">${esc(fh(e.d))} · ${esc(e.d.ubic||"sin ubicación")}</div><div class="row2" style="margin-top:8px"><button class="alt" data-a="openh" data-i="${i}">📂 Abrir</button><button class="x" data-a="delh" data-i="${i}">🗑 Borrar</button></div></div>`).join("")}
 function body(k){
  if(k[0]==="b"){const bi=+k.slice(1);return `<button class="big alt" data-a="allok" data-bi="${bi}">✔ Marcar todo SI</button><div class="card">${CFG[bi].i.map((x,i)=>itemHTML(bi,i)).join("")}</div>`}
- if(k==="obra")return `<div class="card"><label class="f">🏢 Contratista<select class="in" data-d="contr" ${S.num?"disabled":""}><option value="">Elegí el contratista…</option>${CONTR.map(c=>`<option${S.d.contr===c?" selected":""}>${c}</option>`).join("")}</select></label>${S.num?'<p class="mut">El contratista no se cambia una vez guardada la planilla.</p>':""}<div class="mut">Planilla N.º</div><div class="bn" id="num">${esc(numShow())}</div></div>
- <div class="card"><div class="row">${fld("📅 Fecha","fecha","date")}${fld("🕒 Hora","hora","time")}</div>${fld("📍 Ubicación (calle y número)","ubic")}<div class="row">${fld("🏙️ Ciudad","ciudad")}${fld("🏘️ Barrio","barrio")}</div>
+ if(k==="obra")return `<div class="card">${cbf("🏢 Contratista","contr","Elegí o escribí…",!!S.num)}${S.num?'<p class="mut">El contratista no se cambia una vez guardada la planilla.</p>':""}<div class="mut">Planilla N.º</div><div class="bn" id="num">${esc(numShow())}</div></div>
+ <div class="card"><div class="row">${fld("📅 Fecha","fecha","date")}${fld("🕒 Hora","hora","time")}</div>${fld("📍 Ubicación (calle y número)","ubic")}<div class="row">${cbf("🏙️ Ciudad","ciudad","Elegí o escribí…")}${cbf("🏘️ Barrio","barrio","Elegí o escribí…")}</div><p class="mut" style="margin-top:0">Tocá ▼ para elegir de la lista o escribí lo que necesites.</p>
  <div class="row"><label class="f">🛰️ Coordenadas GPS<input class="in" id="gps" data-d="gps" value="${esc(S.d.gps)}" placeholder="sin datos"></label><button data-a="gps">📍 Marcar dónde estoy</button></div>
  <label class="f" style="margin-top:12px">📝 Tareas ejecutadas<textarea class="in" rows="2" data-d="tareas">${esc(S.d.tareas)}</textarea></label></div>`;
  if(k==="gente")return `<datalist id="dl">${NOM.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><div class="card"><label class="f">👷 Capataz<input class="in" list="dl" data-cap value="${esc(S.cap.n)}" placeholder="Nombre y apellido"></label></div>
@@ -204,6 +217,18 @@ function setFoto(k,u){if(k==="gal"){S.gal.push({f:u,c:""});persist();toast("Foto
  (S.it[k]=S.it[k]||{}).f=u;persist();toast("Foto agregada");redrawItem(k)}
 const isNight=()=>{const t=document.documentElement.dataset.theme;return t?t==="night":!!(window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)};
 function themeBtn(){const b=$("#thm"),n=isNight();b.textContent=n?"☀️ Día":"🌙 Noche";b.setAttribute("aria-label",n?"Cambiar a modo día":"Cambiar a modo noche")}
+let PK=null;
+const nrm=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const PKT={contr:"🏢 Contratista",ciudad:"🏙️ Ciudad",barrio:"🏘️ Barrio"};
+const srt=a=>[...a].sort((x,y)=>x.localeCompare(y,"es"));
+const OPT={contr:()=>[[null,CONTR.map(c=>c[0])]],ciudad:()=>[[null,CIUDADES]],
+ barrio:()=>{const c=nrm(S.d.ciudad);if(c==="santiago del estero")return[[null,srt(BAR_SDE)]];if(c==="la banda")return[[null,srt(BAR_LB)]];return[["Santiago del Estero (Capital)",srt(BAR_SDE)],["La Banda",srt(BAR_LB)]]}};
+function pkDraw(){const f=nrm($("#pks").value),t=$("#pks").value.trim(),g=OPT[PK]();let h="";
+ if(t&&!g.some(x=>x[1].some(v=>nrm(v)===f)))h+=`<button data-pk="${esc(t)}">✏️ Usar “${esc(t)}”</button>`;
+ g.forEach(x=>{const L=x[1].filter(v=>nrm(v).includes(f));if(!L.length)return;if(x[0])h+=`<h4>${esc(x[0])}</h4>`;h+=L.map(v=>`<button data-pk="${esc(v)}">${esc(v)}</button>`).join("")});
+ $("#pkl").innerHTML=h||'<p class="mut">Sin resultados: escribí el nombre completo.</p>'}
+function pkOpen(k){PK=k;$("#pkt").textContent=PKT[k];$("#pks").value="";$("#pk").className="on";pkDraw()}
+function setVal(k,v){S.d[k]=v;persist();const i=document.querySelector(`input[data-d="${k}"]`);if(i)i.value=v;if(k==="contr"){const n=$("#num");if(n)n.textContent=numShow()}head()}
 function gps(silent){if(!navigator.geolocation){if(!silent)toast("Este dispositivo no tiene GPS");return}
  navigator.geolocation.getCurrentPosition(p=>{S.d.gps=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5)+" (±"+Math.round(p.coords.accuracy)+" m)";persist();const i=$("#gps");if(i)i.value=S.d.gps;if(!silent)toast("Ubicación cargada")},()=>{if(!silent)toast("No se pudo obtener la ubicación. Revisá el permiso del navegador.")},{enableHighAccuracy:true,timeout:15000})}
 /* ===== eventos ===== */
@@ -214,16 +239,19 @@ document.addEventListener("input",e=>{const t=e.target,D=t.dataset;
  else if(D.cap!==undefined){S.cap.n=t.value;persist()}
  else if(D.op!==undefined){S.ops[+D.op]=t.value;persist()}
  else if(D.vd!==undefined){t.value=t.value.toUpperCase();S.veh[+D.vd].d=t.value;persist()}
- else if(D.ins!==undefined){S.ins.n=t.value;persist()}});
+ else if(D.ins!==undefined){S.ins.n=t.value;persist()}
+ else if(t.id==="pks")pkDraw()});
 document.addEventListener("change",e=>{const t=e.target;
- if(t.dataset.d==="contr"){S.d.contr=t.value;persist();const n=$("#num");if(n)n.textContent=numShow();head();return}
  if(t.dataset.ph){const k=t.dataset.ph,fs=[...t.files];t.value="";if(!fs.length){toast("No se recibió la foto");return}fs.forEach(f=>photo(f,u=>setFoto(k,u)))}});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.go){view=b.dataset.go;render();return}
+ if(b.dataset.pk!==undefined){setVal(PK,b.dataset.pk);$("#pk").className="";return}
  if(b.dataset.v){const k=b.closest(".it").dataset.k,d=S.it[k]=S.it[k]||{};d.e=d.e===b.dataset.v?null:b.dataset.v;persist();redrawItem(k);head();return}
  if(b.dataset.vt!==undefined){S.veh[+b.dataset.vt].t=b.dataset.t;persist();render(true);return}
  const a=b.dataset.a,i=+b.dataset.i;if(!a)return;
  if(a==="gps")gps(false);
+ if(a==="cb")pkOpen(b.dataset.k);
+ if(a==="pkx")$("#pk").className="";
  if(a==="theme"){const n=isNight()?"day":"night";document.documentElement.dataset.theme=n;sv("theme",n);themeBtn()}
  if(a==="exit"){ask("Se cierra la app. Lo que cargaste queda guardado en esta tablet.",()=>{persist();try{window.close()}catch(e){}setTimeout(()=>{$("#bye").className="on"},300)},"Salir")}
  if(a==="unbye")$("#bye").className="";
@@ -244,10 +272,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(!S.d.contr){ask("Falta elegir el contratista.",()=>{view="obra";render()},"Ir a Obra");return}
   if(!S.d.fecha){ask("Falta la fecha.",()=>{view="obra";render()},"Ir a Obra");return}
   if(!prog()[0]&&!S._ok){ask("No respondiste ningún ítem. ¿Guardar igual?",()=>{S._ok=1;b.click()},"Guardar igual");return}delete S._ok;
+  const cc=cfind();S.d.contr=cname();
   const nw=!S.num,sq=ld("seq")||{},n=(sq[S.d.contr]||0)+1;
   if(nw)S.num=mk(S.d.fecha,cn(),n);
   const c=JSON.parse(JSON.stringify(S)),k=H.findIndex(h=>h.id===c.id);if(k<0)H.unshift(c);else H[k]=c;
-  let msg="Inspección N.º "+S.num+" guardada";
+  let msg="Inspección N.º "+S.num+" guardada"+(cc||!nw?"":" (contratista fuera de la lista: n.º 00)");
   if(!sv("hist",H)){Object.values(c.it).forEach(d=>delete d.f);c.gal=[];
    if(!sv("hist",H)){if(k<0)H.shift();if(nw)delete S.num;toast("Memoria llena: borrá inspecciones viejas del historial");return}
    msg+=" (sin fotos por falta de memoria)"}
@@ -257,6 +286,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(a==="openh"){ask("Abrir esta inspección reemplaza la que está en curso y se pierde lo no guardado.",()=>{S=fix(JSON.parse(JSON.stringify(H[i])));persist();view="obra";render()},"Abrir")}
  if(a==="delh"){ask("Se borra esta inspección del historial y no se puede recuperar.",()=>{H.splice(i,1);sv("hist",H);$("#hl").innerHTML=histHTML()},"Borrar")}
 });
+$("#pk").onclick=e=>{if(e.target.id==="pk")$("#pk").className=""};
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pks"){const v=e.target.value.trim();if(v){setVal(PK,v);$("#pk").className=""}}});
 themeBtn();render();if(!S.d.gps&&!Object.keys(S.it).length)gps(true);
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
