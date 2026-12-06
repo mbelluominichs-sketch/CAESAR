@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inspección de equipos de trabajo</title>
+<title>INSPECCIONES Higiene y Seguridad</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3a56f4">
 <link rel="icon" href="icon-192.png">
@@ -67,6 +67,14 @@ canvas{width:100%;height:140px;background:#fff;border:3px dashed var(--mut);bord
 #pk .in{margin:0}#pkl{overflow:auto;display:flex;flex-direction:column;gap:6px}
 #pkl button{background:var(--bg);color:var(--ink);border:2px solid var(--line);justify-content:flex-start;min-height:50px;text-align:left}
 #pkl h4{margin:8px 0 2px;color:var(--mut)}
+#splash{position:fixed;inset:0;z-index:100;background:#010b1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center;animation:spOut .5s ease 3s forwards;transition:opacity .5s}
+#splash.off{opacity:0;pointer-events:none}
+#splash img{width:176px;height:176px;margin-top:-20px;display:block;margin-bottom:14px;animation:spIn .8s ease both}
+#splash b{font-size:1.05rem;letter-spacing:.34em;padding-left:.34em;font-weight:700;animation:spIn .8s ease .15s both}
+#splash span{font-size:.82rem;letter-spacing:.12em;color:#04abfe;font-weight:400;animation:spIn .8s ease .3s both}
+@keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important}}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#16254a;color:#fff;padding:12px 18px;border-radius:16px;z-index:40;display:none;max-width:90%;font-weight:700}
 #dlg{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,18,40,.65);align-items:center;justify-content:center;padding:16px}#dlg.on{display:flex}
 #dlg .box{background:var(--card);border:4px solid #ffb703;border-radius:26px;padding:18px;max-width:420px;width:100%}#dlg h3{color:var(--no);font-size:1.4rem}
@@ -75,7 +83,8 @@ canvas{width:100%;height:140px;background:#fff;border:3px dashed var(--mut);bord
 .rp{background:#fff;color:#000;padding:14px;border-radius:12px;font:13px/1.35 Arial,sans-serif;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rp table{border-collapse:collapse;width:100%;margin-bottom:10px}
 .rp th,.rp td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
-.rp .top{background:linear-gradient(120deg,#3a56f4,#8338ec);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px}.rp .top h2{font-size:1.1rem}.rp .top div{opacity:.9}
+.rp .top{background:#16254a;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px}.rp .top .tl{flex:1;min-width:0}.rp .top h2{font-size:1.15rem;line-height:1.2}.rp .top .tl div{opacity:.85;font-size:.85em;margin-top:2px}.rp .top .tr{flex:none;font-weight:800;line-height:1;text-align:right;white-space:nowrap}
+@media screen and (max-width:560px){.rp .top{flex-direction:column;align-items:flex-start}.rp .top .tr{text-align:left}}
 .rp .dt th{background:#e9edfb;width:22%}
 .rp .ck thead th{background:#16254a;color:#fff}.rp .ck th:nth-child(n+2),.rp .ck td:nth-child(n+2){width:42px;text-align:center}
 .rp tr{break-inside:avoid}.rp .ob{font-style:italic}
@@ -87,6 +96,7 @@ canvas{width:100%;height:140px;background:#fff;border:3px dashed var(--mut);bord
 </style>
 </head>
 <body>
+<div id="splash"><img src="icon-512.png" alt="" width="176" height="176"><b>INSPECCIONES</b><span>Higiene y Seguridad</span></div>
 <header><div><h1>🦺 Inspección</h1><small id="sub"></small></div><div class="hb"><div class="pill" id="pill"></div><button id="thm" data-a="theme"></button><button data-a="reset">🆕 Nueva</button><button data-a="exit">🚪 Salir</button></div></header>
 <main id="app"></main>
 <main id="rep" hidden></main>
@@ -97,9 +107,9 @@ canvas{width:100%;height:140px;background:#fff;border:3px dashed var(--mut);bord
 <div id="bye"><div class="box"><h2>¡Hasta pronto! 👋</h2><p>Tu inspección quedó guardada en esta tablet. Ya podés cerrar la app deslizándola hacia arriba o con el botón de inicio.</p><button class="big" data-a="unbye">◀ Volver a la app</button></div></div>
 <script>
 /* ===== CONFIGURACIÓN =====
-   Contratistas: el N.º de contratista es la posición en la lista (SDG = 01 ... PRIVITERA = 06).
+   Contratistas: lista desplegable (también se puede escribir otro). N.º de planilla: CONTRATISTA/AAAAMMDD/0001 (correlativo por contratista).
    Checklist: cada bloque tiene nombre, ícono, color e ítems. g:1 = bloque que solo aparece si hay un camión con grúa. */
-const CONTR=[["SDG","01"],["EURO","07"],["NMA","08"],["CEA","04"],["PRIVITERA","06"],["HOFF","03"],["CONECTA","02"],["DYNAMIS","09"],["PRIMONTI","05"]];
+const CONTR=["SDG","EURO","NMA","CEA","PRIVITERA","HOFF","CONECTA","DYNAMIS","PRIMONTI"];
 const CIUDADES=["Santiago del Estero","La Banda","Termas de Río Hondo","Frías","Añatuya","Fernández","Clodomira","Loreto","Quimilí","Monte Quemado","Suncho Corral","Beltrán","Bandera","Pinto","Sumampa","Campo Gallo","Selva","Villa Ojo de Agua","Tintina","Colonia Dora","Los Juríes","Pozo Hondo","Villa Atamisqui"];
 const BAR_SDE=["8 de Abril","Aeropuerto","Alberdi","Almirante Brown","Autonomía","Belén","Belgrano","Borges","Cabildo","Cáceres","Centenario","Centro","Colón","Congreso","Francisco de Aguirre","General Paz","Huaico Hondo","Independencia","Islas Malvinas","Jardín","John Kennedy","Jorge Newbery","Juan Felipe Ibarra","Juan XXIII","La Católica","La Costa","Lomas del Golf","Los Flores","Parque Aguirre","Parque del Río I","Parque del Río II","Parque del Río III","Reconquista","Rivadavia","Sáenz Peña","San Francisco","San José de Flores","Santa Rosa de Lima","Sargento Cabral","Siglo XX"];
 const BAR_LB=["Ampliación El Polear","Ampliación Parque Industrial","Ampliación Primero de Mayo","Besares","El Bosque","IV Centenario","Jardín","La Bajada","La Fraternidad","Libertador","Misqui Mayu","Parque","Parque Industrial","Primero de Mayo","Ramos Taboada","Rubia Moreno","Salta Prolongación","San Carlos","Santa Clara","Tabla Redonda","Unión Ferroviaria","Villa Griselda","Villa Inés","Villa Margarita"];
@@ -133,11 +143,12 @@ let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="bl
 function ask(m,ok,lbl){const d=$("#dlg");d.innerHTML=`<div class="box" role="alertdialog" aria-modal="true"><h3>Advertencia !!!</h3><p>${esc(m)}</p><div class="row2"><button class="alt" data-d="0">Cancelar</button><button data-d="1">${lbl||"Aceptar"}</button></div></div>`;d.className="on";d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.className="";if(b.dataset.d==="1")ok()}}
 /* ===== numeración: AAAAMMDD + N.º contratista + / + N.º de inspección ===== */
 const gr=s=>(s.veh||[]).some(v=>v.t==="Camión con grúa");
-const cfind=()=>CONTR.find(x=>x[0].toLowerCase()===String(S.d.contr||"").trim().toLowerCase());
-const cname=()=>{const c=cfind();return c?c[0]:String(S.d.contr||"").trim()};
-const cn=()=>{const c=cfind();return c?c[1]:"00"};
-const mk=(f,c,n)=>(f||"").replace(/-/g,"")+String(c).padStart(2,"0")+"/"+String(n).padStart(4,"0");
-const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cn(),((ld("seq")||{})[cname()]||0)+1):"se asigna al guardar");
+const cfind=()=>CONTR.find(x=>x.toLowerCase()===String(S.d.contr||"").trim().toLowerCase());
+const cname=()=>cfind()||String(S.d.contr||"").trim();
+const mk=(f,c,n)=>String(c).replace(/[\/\\]+/g,"-")+"/"+(f||"").replace(/-/g,"")+"/"+String(n).padStart(4,"0");
+const fname=s=>s.num?s.num.replace(/[\/\\:*?"<>|]+/g,"_"):"Inspeccion_sin_guardar";
+const TITLE="INSPECCIONES Higiene y Seguridad";
+const numShow=()=>S.num||(S.d.contr&&S.d.fecha?mk(S.d.fecha,cname(),((ld("seq")||{})[cname()]||0)+1):"se asigna al guardar");
 /* ===== progreso (solo cuenta cuántos ítems respondiste) ===== */
 const visB=()=>CFG.map((b,i)=>i).filter(i=>!CFG[i].g||gr(S));
 const secs=()=>["obra","gente","veh",...visB().map(i=>"b"+i),"fotos","firmas","fin"];
@@ -178,17 +189,17 @@ function body(k){
  <div class="card"><h3>🔎 Inspector</h3><label class="f">Nombre<input class="in" data-ins value="${esc(S.ins.n)}"></label><canvas data-sg="ins"></canvas><button class="big alt" data-a="clr" data-t="ins">Borrar firma</button></div>`;
  return `<div class="card"><div class="mut">Planilla N.º</div><div class="bn">${esc(numShow())}</div></div><button class="big go" data-a="save">💾 Guardar inspección</button><button class="big" data-a="rep">📄 Ver informe</button><button class="big alt" data-a="wa">💬 Enviar por WhatsApp</button><div class="card"><h3>Inspecciones guardadas</h3><div id="hl">${histHTML()}</div></div>`}
 function bar(){const b=$("#bar");if(view==="home"){b.hidden=true;return}const L=secs(),nx=L[L.indexOf(view)+1];b.hidden=false;b.innerHTML=`<button class="alt" data-go="home">🏠 Inicio</button>`+(nx?`<button class="go" data-go="${nx}">Siguiente ▶</button>`:"")}
-function render(keep){const y=scrollY;let h;if(view==="home")h=home();else{const m=meta(view);h=`<div class="sh" style="--c:${m.c}"><span>${m.e}</span><h2>${esc(m.n)}</h2></div>`+body(view)}
+function render(keep){document.title=TITLE;const y=scrollY;let h;if(view==="home")h=home();else{const m=meta(view);h=`<div class="sh" style="--c:${m.c}"><span>${m.e}</span><h2>${esc(m.n)}</h2></div>`+body(view)}
  $("#app").innerHTML=h;$("#app").hidden=false;$("#rep").hidden=true;bar();head();initSigs();scrollTo(0,keep?y:0)}
 /* ===== informe y resumen (solo enumera SI / NO / N/A) ===== */
 const vehTxt=s=>(s.veh||[]).filter(v=>v.d).map(v=>v.t+" – "+v.d).join("; ");
-function reporte(s){const d=s.d,G=gr(s),V={ok:"SI",no:"NO",na:"N/A"};
+function reporte(s){const d=s.d,G=gr(s),V={ok:"SI",no:"NO",na:"N/A"},L0=String(d.contr||"").length,tam=L0<=9?"3.4rem":L0<=12?"2.8rem":L0<=16?"2rem":"1.4rem";
  const blq=CFG.map((b,bi)=>{if(b.g&&!G)return"";
   const rows=b.i.map((x,i)=>{const t=s.it[bi+"-"+i]||{};if(!t.e&&!t.o&&!t.f)return"";const m=v=>t.e===v?"X":"";
    return `<tr><td>${esc(x)}${t.o?`<div class="ob">Obs.: ${esc(t.o)}</div>`:""}${t.f?`<img src="${t.f}" alt="">`:""}</td><td>${m("ok")}</td><td>${m("no")}</td><td>${m("na")}</td></tr>`}).join("");
   return rows?`<table class="ck"><thead><tr><th>${esc(b.n)}</th><th>SI</th><th>NO</th><th>N/A</th></tr></thead><tbody>${rows}</tbody></table>`:""}).join("");
  const ops=(s.ops||[]).filter(Boolean),gal=s.gal||[];
- return `<div class="rp"><div class="top"><h2>Inspección de higiene y seguridad en equipos de trabajo</h2><div>${s.num?"Planilla N.º "+esc(s.num):""}</div></div>
+ return `<div class="rp"><div class="top"><div class="tl"><h2>INSPECCIÓN DE HIGIENE Y SEGURIDAD</h2><div>${s.num?"Planilla N.º "+esc(s.num):""}</div></div><div class="tr" style="font-size:min(${tam},11vw)">${esc(d.contr)}</div></div>
  <table class="dt"><tr><th>Contratista</th><td>${esc(d.contr)}</td><th>Fecha</th><td>${esc(fh(d))}</td></tr><tr><th>Ubicación</th><td>${esc(d.ubic)}</td><th>Ciudad / Barrio</th><td>${esc([d.ciudad,d.barrio].filter(Boolean).join(" / "))}</td></tr><tr><th>Vehículos</th><td colspan="3">${esc(vehTxt(s))}</td></tr><tr><th>Tareas ejecutadas</th><td colspan="3">${esc(d.tareas)}</td></tr><tr><th>Capataz</th><td>${esc(s.cap.n)}</td><th>Operarios</th><td>${esc(ops.join(", "))}</td></tr>${d.gps?`<tr><th>GPS</th><td colspan="3">${esc(d.gps)}</td></tr>`:""}</table>
  ${blq}
  ${d.obs?`<table><tr><th>Observaciones</th></tr><tr><td>${esc(d.obs)}</td></tr></table>`:""}
@@ -200,7 +211,7 @@ function resumen(s){const d=s.d,L=["*INSPECCIÓN DE EQUIPO DE TRABAJO"+(s.num?" 
  L.push("",no.length?"*Ítems con NO:*":"*Sin ítems con NO*",...no);
  if(d.obs)L.push("","*Observaciones:* "+d.obs);
  return L.join("\n")}
-function showRep(){$("#rep").innerHTML=`<div class="noprint row2" style="margin-bottom:10px"><button class="alt" data-a="back">◀ Volver</button><button data-a="print">🖨️ Imprimir / guardar PDF</button><button class="go" data-a="wa">💬 WhatsApp</button></div><p class="noprint mut">En “Imprimir” elegí “Guardar como PDF” para obtener el informe en A4.</p>`+reporte(S);$("#app").hidden=true;$("#rep").hidden=false;$("#bar").hidden=true;scrollTo(0,0)}
+function showRep(){document.title=fname(S);$("#rep").innerHTML=`<div class="noprint row2" style="margin-bottom:10px"><button class="alt" data-a="back">◀ Volver</button><button data-a="print">🖨️ Imprimir / guardar PDF</button><button class="go" data-a="wa">💬 WhatsApp</button></div><p class="noprint mut">En “Imprimir” elegí “Guardar como PDF” para obtener el informe en A4. El archivo se llamará <b>${esc(fname(S))}.pdf</b></p>`+reporte(S);$("#app").hidden=true;$("#rep").hidden=false;$("#bar").hidden=true;scrollTo(0,0)}
 /* ===== firmas, fotos y GPS ===== */
 function sigInit(c){const o=S[c.dataset.sg];if(!o)return;
  const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;
@@ -221,7 +232,7 @@ let PK=null;
 const nrm=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
 const PKT={contr:"🏢 Contratista",ciudad:"🏙️ Ciudad",barrio:"🏘️ Barrio"};
 const srt=a=>[...a].sort((x,y)=>x.localeCompare(y,"es"));
-const OPT={contr:()=>[[null,CONTR.map(c=>c[0])]],ciudad:()=>[[null,CIUDADES]],
+const OPT={contr:()=>[[null,CONTR]],ciudad:()=>[[null,CIUDADES]],
  barrio:()=>{const c=nrm(S.d.ciudad);if(c==="santiago del estero")return[[null,srt(BAR_SDE)]];if(c==="la banda")return[[null,srt(BAR_LB)]];return[["Santiago del Estero (Capital)",srt(BAR_SDE)],["La Banda",srt(BAR_LB)]]}};
 function pkDraw(){const f=nrm($("#pks").value),t=$("#pks").value.trim(),g=OPT[PK]();let h="";
  if(t&&!g.some(x=>x[1].some(v=>nrm(v)===f)))h+=`<button data-pk="${esc(t)}">✏️ Usar “${esc(t)}”</button>`;
@@ -272,11 +283,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(!S.d.contr){ask("Falta elegir el contratista.",()=>{view="obra";render()},"Ir a Obra");return}
   if(!S.d.fecha){ask("Falta la fecha.",()=>{view="obra";render()},"Ir a Obra");return}
   if(!prog()[0]&&!S._ok){ask("No respondiste ningún ítem. ¿Guardar igual?",()=>{S._ok=1;b.click()},"Guardar igual");return}delete S._ok;
-  const cc=cfind();S.d.contr=cname();
+  S.d.contr=cname();
   const nw=!S.num,sq=ld("seq")||{},n=(sq[S.d.contr]||0)+1;
-  if(nw)S.num=mk(S.d.fecha,cn(),n);
+  if(nw)S.num=mk(S.d.fecha,S.d.contr,n);
   const c=JSON.parse(JSON.stringify(S)),k=H.findIndex(h=>h.id===c.id);if(k<0)H.unshift(c);else H[k]=c;
-  let msg="Inspección N.º "+S.num+" guardada"+(cc||!nw?"":" (contratista fuera de la lista: n.º 00)");
+  let msg="Inspección N.º "+S.num+" guardada";
   if(!sv("hist",H)){Object.values(c.it).forEach(d=>delete d.f);c.gal=[];
    if(!sv("hist",H)){if(k<0)H.shift();if(nw)delete S.num;toast("Memoria llena: borrá inspecciones viejas del historial");return}
    msg+=" (sin fotos por falta de memoria)"}
@@ -290,6 +301,7 @@ $("#pk").onclick=e=>{if(e.target.id==="pk")$("#pk").className=""};
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pks"){const v=e.target.value.trim();if(v){setVal(PK,v);$("#pk").className=""}}});
 themeBtn();render();if(!S.d.gps&&!Object.keys(S.it).length)gps(true);
 </script>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s){s.classList.add("off");setTimeout(function(){s.remove()},600)}},1500)</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
